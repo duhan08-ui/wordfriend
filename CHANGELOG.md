@@ -5,7 +5,7 @@
 - 시각: 2026-12-15 (한국 시간)
 - 버전: 웹 2026-12-15 / 서버 version.json 6.3 (code 58) / 단어장 343개
 - 목적: 가상 사용자 시험 보고서의 수정 후보 1·2·3·7·9·14·15번 처리
-- 바꾼 파일: app/version.json, words.csv, streamlit_app.py
+- 바꾼 파일: app/version.json, words.csv, streamlit_app.py, CHANGELOG.md(새로 만듦), __pycache__/streamlit_app.cpython-312.pyc(지움)
 
 ### 바꾼 내용
 1. app/version.json: versionCode 57 → 58. 서버의 6.3 APK 안 번호(58)와 맞춤. 6.2(57) 폰에 업데이트 안내가 뜨게 됨.
@@ -17,6 +17,8 @@
 7. 웹 퀴즈 오답 문구: "정답은 ○○ 이에요" → "정답: ○○".
 8. 메뉴: 옆 메뉴 → 본문 위 가로 메뉴 (휴대폰에서 옆 메뉴가 본문을 가리던 문제).
 9. words.csv: 뜻이 같던 단어 6개 뜻 바꿈 — cap 야구 모자, spot 얼룩, keen 예리한, home 가정, shine 반짝이다, fine 괜찮은.
+
+10. 저장소에 잘못 들어가 있던 파이썬 캐시 파일(__pycache__/streamlit_app.cpython-312.pyc)을 지움. 웹 동작과 무관.
 
 ### 확인 방법과 결과
 - 실제 GitHub에 접속하지 않는 가짜 서버로 웹을 띄우고, Playwright로 1280px·390px 화면에서 직접 눌러 확인함.
