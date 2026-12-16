@@ -20,6 +20,8 @@ import zipfile
 import requests
 import streamlit as st
 
+import gemini_helper
+
 st.set_page_config(page_title="단어친구", page_icon="🦓", layout="centered")
 
 PRAISES = ["Good job!", "Excellent!", "Great!", "Perfect!", "Wonderful!"]
@@ -600,12 +602,72 @@ def page_report(words):
         )
 
 
+def _gemini_key():
+    try:
+        return (st.secrets.get("GEMINI_API_KEY", "") or "").strip()
+    except Exception:
+        return ""
+
+
+def _fill_with_gemini(new_words, old_words) -> bool:
+    """뜻이 빈 단어, 그리고 새로 넣은 단어의 빈 이모지를 제미나이로 채운다.
+    (원래 있던 단어의 빈 이모지는 일부러 비워 둔 것이라 건드리지 않는다)
+    뜻을 못 채운 단어가 남으면 저장하지 않는다(False)."""
+    old = {w["en"].lower() for w in old_words}
+    need = [w for w in new_words if not w["ko"] or (not w["emoji"] and w["en"].lower() not in old)]
+    if not need:
+        return True
+    no_ko = [w["en"] for w in new_words if not w["ko"]]
+    key = _gemini_key()
+    if not key:
+        if no_ko:
+            st.error("뜻이 비어 있는 단어가 있어 저장하지 않았어요 (제미나이 키가 없어 자동으로 채울 수 없음): "
+                     + ", ".join(no_ko[:20]))
+            return False
+        return True
+    try:
+        with st.spinner(f"✨ 제미나이가 단어 {len(need)}개의 뜻·이모지를 채우는 중…"):
+            got, model = gemini_helper.fill([w["en"] for w in need], "elem", key,
+                                            st.session_state.get("gemini_model"))
+        st.session_state["gemini_model"] = model
+    except Exception as e:
+        if no_ko:
+            st.error(f"제미나이 연결 실패라 저장하지 않았어요: {e}")
+            return False
+        st.warning(f"제미나이 연결 실패 — 이모지는 비운 채로 저장해요: {e}")
+        return True
+    filled = []
+    for w in need:
+        g = got.get(w["en"].lower())
+        if not g:
+            continue
+        changed = False
+        if not w["ko"]:
+            w["ko"] = g["ko"]
+            changed = True
+        if not w["emoji"] and g["emoji"]:
+            w["emoji"] = g["emoji"]
+            changed = True
+        if changed:
+            filled.append(f"{w['en']} {w['ko']} {w['emoji']}".strip())
+    still = [w["en"] for w in new_words if not w["ko"]]
+    if still:
+        st.error("제미나이가 뜻을 정하지 못한 단어가 있어 저장하지 않았어요 — 직접 뜻을 적어 주세요: "
+                 + ", ".join(still[:20]))
+        return False
+    if filled:
+        st.info(f"✨ 제미나이가 채운 단어 {len(filled)}개 ({model}): " + " · ".join(filled[:40])
+                + (" …" if len(filled) > 40 else ""))
+    return True
+
+
 def page_admin(words):
     st.subheader("⚙️ 단어 관리 (보호자)")
 
     if not check_admin():
         return
 
+    st.markdown("✨ **영어 단어만 적어도 돼요** — 뜻·이모지가 비어 있으면 저장할 때 제미나이가 채워서 바로 저장해요 (그룹을 비우면 바로 위 단어와 같은 그룹).")
     st.markdown("한 줄에 한 단어씩 · 형식: `영어,뜻,이모지,그룹` — 그룹은 아이 화면에 그대로 보이니 읽기 쉬운 이름으로 (예: 파닉스 1단계, 동물 단어)")
     cur_text = "\n".join(
         ",".join([w["en"], w["ko"], w["emoji"], w["group"]]).rstrip(",") for w in words)
@@ -615,13 +677,20 @@ def page_admin(words):
     parsed = []
     for _line in text.splitlines():
         _p = [x.strip() for x in re.split(r"[,\t]", _line.strip(), maxsplit=3)]
-        if len(_p) >= 2 and _p[0] and _p[1] and _p[0] != "en":
-            parsed.append(_p + ["", ""])
+        if _p and _p[0] and _p[0] != "en":
+            parsed.append(_p + ["", "", ""])
     if parsed:
         from collections import Counter
         _g = Counter((p[3] or "그룹없음") for p in parsed)
         _detail = " · ".join(f"{k} {v}" for k, v in _g.items())
         st.caption(f"📚 지금 목록: **{len(parsed)}개** — {_detail}")
+        _nofill = [p[0] for p in parsed if not p[1]]
+        if _nofill:
+            if _gemini_key():
+                st.info(f"✨ 뜻이 비어 있는 단어 {len(_nofill)}개 — 저장하면 제미나이가 뜻·이모지를 채워서 바로 저장해요: "
+                        + ", ".join(_nofill[:15]) + (" …" if len(_nofill) > 15 else ""))
+            else:
+                st.warning(f"뜻이 비어 있는 단어 {len(_nofill)}개 — 제미나이 키(GEMINI_API_KEY)가 없어서 자동으로 채울 수 없어요")
     else:
         st.caption("📚 지금 목록: 0개")
 
@@ -642,14 +711,20 @@ def page_admin(words):
 
     if st.button("💾 저장 → 웹/앱에 적용", type="primary", use_container_width=True):
         new_words = []
+        _last_group = ""
+        _old_en = {w["en"].lower() for w in words}
         for line in text.splitlines():
             parts = [p.strip() for p in re.split(r"[,\t]", line.strip(), maxsplit=3)]
-            if len(parts) >= 2 and parts[0] and parts[1] and parts[0] != "en":
-                parts += ["", ""]
-                new_words.append({"en": parts[0], "ko": parts[1],
-                                  "emoji": parts[2], "group": parts[3]})
+            if parts and parts[0] and parts[0] != "en":
+                parts += ["", "", ""]
+                w = {"en": parts[0], "ko": parts[1], "emoji": parts[2], "group": parts[3]}
+                if not w["group"] and w["en"].lower() not in _old_en:
+                    w["group"] = _last_group   # 그룹 없이 적은 새 단어는 바로 위 단어와 같은 그룹으로
+                if w["group"]:
+                    _last_group = w["group"]
+                new_words.append(w)
         if not new_words:
-            st.error("저장할 단어가 없어요. 형식: 영어,뜻")
+            st.error("저장할 단어가 없어요. 형식: 영어,뜻 (뜻은 비워 두면 제미나이가 채워요)")
             return
         _bad = [ln.strip() for ln in text.splitlines()
                 if ln.strip() and len(re.split(r"[,\t]", ln.strip())) > 4]
@@ -661,6 +736,9 @@ def page_admin(words):
         _dup = [k for k, v in _C(w["en"].lower() for w in new_words).items() if v > 1]
         if _dup:
             st.error("같은 영어 단어가 두 번 이상 있어 저장하지 않았어요: " + ", ".join(_dup[:20]))
+            return
+
+        if not _fill_with_gemini(new_words, words):
             return
 
         buf = io.StringIO()
