@@ -20,7 +20,12 @@ import zipfile
 import requests
 import streamlit as st
 
+import importlib
+
 import gemini_helper
+
+# 웹 서버는 앱 파일이 바뀌면 다시 읽지만, 따로 불러온 도우미 파일은 예전 것을 계속 쓴다 → 매번 새로 읽기
+gemini_helper = importlib.reload(gemini_helper)
 
 st.set_page_config(page_title="단어친구", page_icon="🦓", layout="centered")
 
