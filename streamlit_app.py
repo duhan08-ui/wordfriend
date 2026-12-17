@@ -214,18 +214,41 @@ def page_quiz(words):
 # ---------- 관리 (보호자) ----------
 
 def gh(path, method="GET", **kw):
-    r = requests.request(
-        method,
-        f"https://api.github.com/repos/{st.secrets['GH_REPO']}/{path}",
-        headers={
-            "Authorization": f"Bearer {st.secrets['GH_TOKEN']}",
-            "Accept": "application/vnd.github+json",
-        },
-        timeout=30,
-        **kw,
-    )
-    r.raise_for_status()
-    return r.json()
+    """GitHub API 호출. 일시적 오류(5xx·429·시간 초과)는 잠깐 쉬었다가 최대 5번까지 다시 시도
+    (발음 파일 수백 개를 올리다 한 번 504가 나도 그동안 만든 게 날아가지 않게).
+    오류에는 GitHub 가 알려 준 이유를 붙인다 (토큰은 담지 않음)."""
+    import time as _time
+    last = None
+    for attempt in range(5):
+        try:
+            r = requests.request(
+                method,
+                f"https://api.github.com/repos/{st.secrets['GH_REPO']}/{path}",
+                headers={
+                    "Authorization": f"Bearer {st.secrets['GH_TOKEN']}",
+                    "Accept": "application/vnd.github+json",
+                },
+                timeout=60,
+                **kw,
+            )
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+            last = e
+            _time.sleep(2 * (attempt + 1))
+            continue
+        if r.status_code >= 500 or r.status_code == 429:
+            last = requests.HTTPError(f"{r.status_code} {r.reason}", response=r)
+            _time.sleep(2 * (attempt + 1))
+            continue
+        if r.status_code >= 400:
+            try:
+                why = str(r.json().get("message", ""))[:200]
+            except Exception:
+                why = ""
+            e = requests.HTTPError(f"{r.status_code} {why} ({'/'.join(path.split('/')[:2])})", response=r)
+            e.status = r.status_code
+            raise e
+        return r.json()
+    raise last
 
 
 def commit_files(files: dict, message: str):
@@ -244,7 +267,16 @@ def commit_files(files: dict, message: str):
         blob = gh("git/blobs", "POST",
                   json={"content": base64.b64encode(data).decode(), "encoding": "base64"})
         tree.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
-    new_tree = gh("git/trees", "POST", json={"base_tree": base_tree, "tree": tree})
+    # 파일이 많으면 방금 만든 조각(blob)을 GitHub 가 바로 못 찾아 422 가 날 때가 있어 → 잠깐 쉬고 다시
+    for wait in (0, 2, 5, 10, 20):
+        if wait:
+            time.sleep(wait)
+        try:
+            new_tree = gh("git/trees", "POST", json={"base_tree": base_tree, "tree": tree})
+            break
+        except requests.HTTPError as e:
+            if getattr(e, "status", 0) != 422 or wait == 20:
+                raise
     commit = gh("git/commits", "POST",
                 json={"message": message, "tree": new_tree["sha"], "parents": [head]})
     gh(f"git/refs/heads/{branch}", "PATCH", json={"sha": commit["sha"]})
@@ -722,13 +754,22 @@ def _make_examples(words_list, ex: dict, files: dict) -> int:
     need = [(w["en"], w["ko"]) for w in words_list if w["en"].lower() not in ex and w["ko"]]
     if not key or not need:
         return 0
-    try:
-        with st.spinner(f"📝 제미나이가 예문 {len(need)}개를 만드는 중…"):
-            got, model = gemini_helper.examples(need, key, st.session_state.get("gemini_model"))
-        st.session_state["gemini_model"] = model
-    except Exception as e:
-        st.warning(f"예문 만들기 실패 (단어 저장에는 영향 없음): {e}")
-        return 0
+    # 지난번에 만들고 저장만 실패한 예문은 다시 묻지 않고 그대로 쓴다 (제미나이 사용량 아끼기)
+    kept = st.session_state.setdefault("_ex_made", {})
+    got = {w.lower(): kept[w.lower()] for w, _ in need if w.lower() in kept}
+    ask = [(w, k) for w, k in need if w.lower() not in got]
+    if ask:
+        try:
+            with st.spinner(f"📝 제미나이가 예문 {len(ask)}개를 만드는 중…"):
+                more, model = gemini_helper.examples(ask, key, st.session_state.get("gemini_model"))
+            st.session_state["gemini_model"] = model
+            kept.update(more)
+            got.update(more)
+        except Exception as e:
+            if not got:
+                st.warning(f"예문 만들기 실패 (단어 저장에는 영향 없음): {e}")
+                return 0
+            st.warning(f"일부 예문 만들기 실패: {e}")
     from concurrent.futures import ThreadPoolExecutor
     todo = [v["en"] for v in got.values() if not audio_path(v["en"])]
     prog = st.progress(0.0, text="예문 발음 만드는 중…")
