@@ -1,0 +1,33 @@
+name: make-missing-audio
+# 단어·예문이 바뀌면 빠진 발음 MP3 를 자동으로 만들어 올린다 (관리 웹에서 발음 단추를 안 눌러도 됨)
+on:
+  push:
+    branches: [main]
+    paths: ["words.csv", "examples.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: make-audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet edge-tts
+      - run: python .github/scripts/make_audio.py
+      - name: 새 발음 파일 올리기
+        run: |
+          git add audio
+          if git diff --cached --quiet; then echo "새 파일 없음"; exit 0; fi
+          git -c user.name="wordfriend-bot" -c user.email="actions@users.noreply.github.com" commit -m "audio: 빠진 발음 자동 생성"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

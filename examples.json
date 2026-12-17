@@ -2,8 +2,8 @@
 "version": 1,
 "examples": {
 "album": {
-"en": "Look at this photo album.",
-"ko": "이 사진 앨범을 봐봐."
+"en": "Look at my picture album.",
+"ko": "내 사진 앨범을 봐."
 },
 "angry": {
 "en": "Do not be angry now.",
@@ -18,8 +18,8 @@
 "ko": "나는 달콤한 사과를 먹어."
 },
 "arm": {
-"en": "Raise your right arm.",
-"ko": "네 오른쪽 팔을 들어 봐."
+"en": "Put up your arm.",
+"ko": "팔을 위로 들어 봐."
 },
 "at": {
 "en": "Look at the cat.",
@@ -58,20 +58,20 @@
 "ko": "귀여운 새가 노래를 해."
 },
 "birth": {
-"en": "We are glad about the puppy's birth.",
-"ko": "강아지가 태어나서 우리는 기뻐."
+"en": "The baby cat's birth makes us happy.",
+"ko": "아기 고양이가 태어나서 우리는 기뻐."
 },
 "birthday": {
 "en": "Today is my birthday.",
 "ko": "오늘은 나의 생일이야."
 },
 "bloom": {
-"en": "Flowers bloom in the spring.",
-"ko": "봄에 꽃이 피어나."
+"en": "Red flowers bloom in the garden.",
+"ko": "정원에 빨간 꽃이 피어."
 },
 "bone": {
-"en": "The dog chews a bone.",
-"ko": "강아지가 뼈를 씹어."
+"en": "The dog has a big bone.",
+"ko": "개가 큰 뼈를 가지고 있어."
 },
 "book": {
 "en": "I read a fun book.",
@@ -94,8 +94,8 @@
 "ko": "내 뇌는 빨리 배워."
 },
 "brave": {
-"en": "My puppy is very brave.",
-"ko": "내 강아지는 아주 용감해."
+"en": "My little dog is brave.",
+"ko": "내 작은 개는 용감해."
 },
 "bring": {
 "en": "Please bring my red bag.",
@@ -122,16 +122,16 @@
 "ko": "나는 수영을 잘할 수 있어."
 },
 "can not": {
-"en": "I can not fly high.",
-"ko": "나는 높이 날 수 없어."
+"en": "I can not fly.",
+"ko": "나는 날 수 없어."
 },
 "candle": {
-"en": "The birthday candle is lit.",
-"ko": "생일 초에 불이 켜져 있어."
+"en": "Look at the birthday candle.",
+"ko": "생일 초를 봐."
 },
 "cap": {
-"en": "I wear a red cap.",
-"ko": "나는 빨간 야구 모자를 써."
+"en": "I have a red cap.",
+"ko": "나는 빨간 야구 모자가 있어."
 },
 "car": {
 "en": "My dad has a car.",
@@ -154,8 +154,8 @@
 "ko": "지금 중심에 서 봐."
 },
 "charm": {
-"en": "The puppy has much charm.",
-"ko": "그 강아지는 매력이 아주 많아."
+"en": "The little cat has charm.",
+"ko": "그 작은 고양이는 매력이 있어."
 },
 "chat": {
 "en": "I chat with my friend.",
@@ -182,8 +182,8 @@
 "ko": "나는 젓가락을 잘 사용해."
 },
 "church": {
-"en": "We go to church on Sunday.",
-"ko": "우리는 일요일에 교회에 가."
+"en": "We go to church.",
+"ko": "우리는 교회에 가."
 },
 "clean": {
 "en": "I clean my room today.",
@@ -218,36 +218,36 @@
 "ko": "이것은 빨간색 정육면체야."
 },
 "cut": {
-"en": "Cut the paper with scissors.",
-"ko": "가위로 종이를 잘라."
+"en": "Cut the paper.",
+"ko": "종이를 잘라."
 },
 "cute": {
-"en": "The little puppy is cute.",
-"ko": "작은 강아지가 귀여워."
+"en": "The baby cat is cute.",
+"ko": "아기 고양이가 귀여워."
 },
 "dad": {
 "en": "My dad is very kind.",
 "ko": "우리 아빠는 아주 친절해."
 },
 "dark": {
-"en": "The night sky is dark.",
-"ko": "밤하늘은 어두워."
+"en": "It is dark at night.",
+"ko": "밤에는 어두워."
 },
 "day": {
-"en": "It is a sunny day.",
-"ko": "햇살이 밝은 낮이야."
+"en": "It is hot in the day.",
+"ko": "낮에는 더워."
 },
 "deep": {
-"en": "The blue sea is deep.",
-"ko": "푸른 바다는 깊어."
+"en": "The water is deep.",
+"ko": "물이 깊어."
 },
 "desk": {
 "en": "My desk is clean.",
 "ko": "내 책상은 깨끗해."
 },
 "dig": {
-"en": "Dogs dig in the dirt.",
-"ko": "개들이 흙을 파."
+"en": "The dog can dig.",
+"ko": "개는 땅을 팔 수 있어."
 },
 "dish": {
 "en": "This is a clean dish.",
@@ -258,8 +258,8 @@
 "ko": "나는 귀여운 우리 개를 사랑해."
 },
 "dolphin": {
-"en": "The dolphin jumps so high.",
-"ko": "돌고래가 아주 높이 뛰어올라."
+"en": "The dolphin can jump.",
+"ko": "돌고래는 뛰어오를 수 있어."
 },
 "dot": {
 "en": "Look at the red dot.",
@@ -274,8 +274,8 @@
 "ko": "아빠는 차를 운전할 수 있어."
 },
 "drug": {
-"en": "This drug helps sick people.",
-"ko": "이 약은 아픈 사람들을 도와줘."
+"en": "I take a drug.",
+"ko": "나는 약을 먹어."
 },
 "eat": {
 "en": "I eat an apple.",
@@ -286,28 +286,28 @@
 "ko": "그것을 모서리에 올려놔."
 },
 "egg": {
-"en": "I eat a boiled egg.",
-"ko": "나는 삶은 달걀을 먹어."
+"en": "I eat an egg.",
+"ko": "나는 달걀을 먹어."
 },
 "empty": {
-"en": "The milk glass is empty.",
-"ko": "우유 잔이 텅 비어 있어."
+"en": "My box is empty.",
+"ko": "내 상자는 비어 있어."
 },
 "enjoy": {
-"en": "I enjoy art class.",
-"ko": "나는 미술 시간을 즐겨."
+"en": "I enjoy the game.",
+"ko": "나는 그 놀이가 즐거워."
 },
 "face": {
 "en": "Wash your cute face now.",
 "ko": "지금 예쁜 얼굴을 씻어."
 },
 "fail": {
-"en": "It is okay to fail.",
+"en": "It is all right to fail.",
 "ko": "실패해도 괜찮아."
 },
 "fan": {
-"en": "I wave a paper fan.",
-"ko": "나는 종이 부채를 부쳐."
+"en": "I have a paper fan.",
+"ko": "나는 종이 부채가 있어."
 },
 "fast": {
 "en": "The red car runs fast.",
@@ -338,8 +338,8 @@
 "ko": "나는 아주 괜찮아."
 },
 "finish": {
-"en": "I finish my homework fast.",
-"ko": "나는 숙제를 빨리 마쳐."
+"en": "I finish my work.",
+"ko": "나는 내 할 일을 끝내."
 },
 "first": {
 "en": "I am first in line.",
@@ -378,12 +378,12 @@
 "ko": "어리석게 굴지 마."
 },
 "foot": {
-"en": "I wash my dirty foot.",
-"ko": "나는 더러운 발을 씻어."
+"en": "I wash my foot.",
+"ko": "나는 발을 씻어."
 },
 "fork": {
-"en": "I need a fork.",
-"ko": "나는 포크가 필요해."
+"en": "I eat with a fork.",
+"ko": "나는 포크로 먹어."
 },
 "free": {
 "en": "I am happy and free.",
@@ -394,8 +394,8 @@
 "ko": "이 우유는 아주 신선해."
 },
 "fun": {
-"en": "Playing blocks is so fun.",
-"ko": "블록 놀이는 정말 재미있어."
+"en": "This game is fun.",
+"ko": "이 놀이는 재미있어."
 },
 "game": {
 "en": "Let us play a game.",
@@ -422,8 +422,8 @@
 "ko": "나는 오늘 정말 기뻐."
 },
 "glow": {
-"en": "The yellow stars glow.",
-"ko": "노란 별들이 빛나."
+"en": "The light can glow.",
+"ko": "불빛이 은은하게 빛나."
 },
 "go": {
 "en": "Let us go out.",
@@ -438,8 +438,8 @@
 "ko": "나는 좋은 점수를 받았어."
 },
 "green": {
-"en": "I like the green color.",
-"ko": "나는 녹색이 좋아."
+"en": "The grass is green.",
+"ko": "풀은 초록색이야."
 },
 "ground": {
 "en": "The ball is on the ground.",
@@ -462,12 +462,12 @@
 "ko": "나는 매일 열심히 노력해."
 },
 "hat": {
-"en": "I wear a blue hat.",
-"ko": "나는 파란색 모자를 써."
+"en": "I have a blue hat.",
+"ko": "나는 파란 모자가 있어."
 },
 "hate": {
-"en": "I hate rainy days.",
-"ko": "나는 비 오는 날이 싫어."
+"en": "I hate cold days.",
+"ko": "나는 추운 날이 싫어."
 },
 "have": {
 "en": "I have a new toy.",
@@ -482,8 +482,8 @@
 "ko": "그는 소년이야."
 },
 "heel": {
-"en": "My heel hurts a bit.",
-"ko": "내 발뒤꿈치가 조금 아파."
+"en": "My heel hurts.",
+"ko": "내 발뒤꿈치가 아파."
 },
 "help": {
 "en": "I can help my mom.",
@@ -494,12 +494,12 @@
 "ko": "그녀의 인형은 예뻐."
 },
 "herb": {
-"en": "The green herb smells good.",
-"ko": "초록색 허브에서 좋은 냄새가 나."
+"en": "The herb is green.",
+"ko": "허브는 초록색이야."
 },
 "hide": {
-"en": "We hide behind the tree.",
-"ko": "우리는 나무 뒤에 숨어."
+"en": "I hide under the bed.",
+"ko": "나는 침대 밑에 숨어."
 },
 "hike": {
 "en": "We hike up the hill.",
@@ -510,8 +510,8 @@
 "ko": "그의 고양이는 귀여워."
 },
 "hole": {
-"en": "The mouse made a hole.",
-"ko": "생쥐가 구멍을 만들었어."
+"en": "The dog makes a hole.",
+"ko": "개가 구멍을 만들어."
 },
 "home": {
 "en": "I go back home now.",
@@ -526,8 +526,8 @@
 "ko": "아빠가 물 호스를 사용해."
 },
 "hot": {
-"en": "The summer sun is hot.",
-"ko": "여름 태양은 뜨거워."
+"en": "The sun is hot.",
+"ko": "해가 뜨거워."
 },
 "house": {
 "en": "My house is very nice.",
@@ -538,16 +538,16 @@
 "ko": "너는 몇 살이니?"
 },
 "hurt": {
-"en": "I hurt my knee.",
-"ko": "나는 무릎을 다쳤어."
+"en": "I hurt my hand.",
+"ko": "나는 손을 다쳤어."
 },
 "i": {
 "en": "I play with my cat.",
 "ko": "나는 우리 고양이와 놀아."
 },
 "i am": {
-"en": "I am a student.",
-"ko": "나는 학생이야."
+"en": "I am happy.",
+"ko": "나는 행복해."
 },
 "ice": {
 "en": "Ice is very cold.",
@@ -574,8 +574,8 @@
 "ko": "그것은 고양이야."
 },
 "its": {
-"en": "The dog wags its tail.",
-"ko": "강아지가 그것의 꼬리를 흔들어."
+"en": "The dog likes its bed.",
+"ko": "개는 자기 침대를 좋아해."
 },
 "jeep": {
 "en": "The Jeep is so big.",
@@ -594,16 +594,16 @@
 "ko": "나는 기쁨에 겨워 뛰어올라."
 },
 "jump": {
-"en": "I can jump up high.",
-"ko": "나는 높이 뛸 수 있어."
+"en": "I can jump.",
+"ko": "나는 뛸 수 있어."
 },
 "june": {
 "en": "My birthday is in June.",
 "ko": "내 생일은 6월이야."
 },
 "keen": {
-"en": "The owl has keen eyes.",
-"ko": "부엉이는 예리한 눈을 가졌어."
+"en": "The cat has keen eyes.",
+"ko": "고양이는 예리한 눈을 가졌어."
 },
 "keep": {
 "en": "Keep your room clean.",
@@ -614,8 +614,8 @@
 "ko": "내게 공을 차줘."
 },
 "king": {
-"en": "The kind king smiles warmly.",
-"ko": "친절한 왕이 따뜻하게 미소 지어."
+"en": "The king is kind.",
+"ko": "그 왕은 친절해."
 },
 "kite": {
 "en": "I fly a red kite.",
@@ -626,8 +626,8 @@
 "ko": "나는 파란 호수가 보여."
 },
 "lamp": {
-"en": "Turn on the desk lamp.",
-"ko": "책상 램프를 켜."
+"en": "Look at the lamp.",
+"ko": "램프를 봐."
 },
 "late": {
 "en": "Do not be late today.",
@@ -642,12 +642,12 @@
 "ko": "나는 새로운 노래를 배워."
 },
 "leg": {
-"en": "I hurt my left leg.",
-"ko": "나는 왼쪽 다리를 다쳤어."
+"en": "I hurt my leg.",
+"ko": "나는 다리를 다쳤어."
 },
 "lend": {
-"en": "Please lend me a pen.",
-"ko": "내게 펜을 빌려줘."
+"en": "Please lend me a book.",
+"ko": "나에게 책을 빌려줘."
 },
 "like": {
 "en": "I like sweet ice cream.",
@@ -658,12 +658,12 @@
 "ko": "나는 초록색 라임이 좋아."
 },
 "line": {
-"en": "Stand in a straight line.",
-"ko": "바른 선으로 줄을 서."
+"en": "Draw a long line.",
+"ko": "긴 선을 그려."
 },
 "list": {
-"en": "Read the shopping list.",
-"ko": "쇼핑 목록을 읽어봐."
+"en": "Read the list.",
+"ko": "목록을 읽어 봐."
 },
 "look": {
 "en": "Look at the cute bird.",
@@ -674,8 +674,8 @@
 "ko": "귀여운 고양이를 봐."
 },
 "loud": {
-"en": "The music is too loud.",
-"ko": "음악 소리가 너무 시끄러워."
+"en": "The song is loud.",
+"ko": "노래 소리가 커."
 },
 "love": {
 "en": "I love my mom.",
@@ -706,20 +706,20 @@
 "ko": "나는 고기 먹는 것을 좋아해."
 },
 "milk": {
-"en": "I drink sweet milk daily.",
-"ko": "나는 매일 달콤한 우유를 마셔."
+"en": "I drink milk.",
+"ko": "나는 우유를 마셔."
 },
 "mix": {
-"en": "Mix paint with water.",
-"ko": "물감과 물을 섞어봐."
+"en": "Mix the milk and the egg.",
+"ko": "우유와 달걀을 섞어."
 },
 "mom": {
-"en": "Mom gives me a hug.",
-"ko": "엄마가 나를 안아줘."
+"en": "Mom loves me.",
+"ko": "엄마는 나를 사랑해."
 },
 "money": {
-"en": "I save my money.",
-"ko": "나는 돈을 저금해."
+"en": "I have some money.",
+"ko": "나는 돈이 조금 있어."
 },
 "mop": {
 "en": "Mom uses a mop.",
@@ -730,8 +730,8 @@
 "ko": "좋은 아침이야!"
 },
 "mouth": {
-"en": "Open your mouth and say ah.",
-"ko": "입을 벌리고 '아' 해 봐."
+"en": "Open your mouth.",
+"ko": "입을 벌려 봐."
 },
 "much": {
 "en": "I love you so much.",
@@ -750,20 +750,20 @@
 "ko": "이것은 나의 강아지야."
 },
 "nail": {
-"en": "Paint your nail pink.",
-"ko": "너의 손톱을 분홍색으로 칠해봐."
+"en": "Look at my nail.",
+"ko": "내 손톱을 봐."
 },
 "nap": {
 "en": "The dog takes a nap.",
 "ko": "강아지가 낮잠을 자."
 },
 "neck": {
-"en": "Giraffes have a long neck.",
-"ko": "기린은 긴 목을 가지고 있어."
+"en": "Wash your neck.",
+"ko": "목을 씻어."
 },
 "net": {
-"en": "Catch a fish with a net.",
-"ko": "그물로 물고기를 잡아."
+"en": "I get a fish with a net.",
+"ko": "나는 그물로 물고기를 잡아."
 },
 "nine": {
 "en": "I am nine years old.",
@@ -778,8 +778,8 @@
 "ko": "이 국수 가닥은 아주 길어."
 },
 "nose": {
-"en": "Touch your cute little nose.",
-"ko": "귀여운 네 작은 코를 만져봐."
+"en": "I have a little nose.",
+"ko": "나는 코가 작아."
 },
 "note": {
 "en": "Write a short note.",
@@ -806,12 +806,12 @@
 "ko": "이것은 우리의 학교야."
 },
 "owner": {
-"en": "He is the puppy owner.",
-"ko": "그는 강아지 주인이야."
+"en": "He is the dog's owner.",
+"ko": "그는 그 개의 주인이야."
 },
 "ox": {
-"en": "The big ox is strong.",
-"ko": "커다란 황소는 힘이 세."
+"en": "The ox is big.",
+"ko": "황소는 커."
 },
 "pain": {
 "en": "My leg has no pain.",
@@ -834,8 +834,8 @@
 "ko": "나는 따뜻한 파스타를 좋아해."
 },
 "peel": {
-"en": "Peel the sweet banana.",
-"ko": "달콤한 바나나 껍질을 까."
+"en": "Do not eat the peel.",
+"ko": "껍질은 먹지 마."
 },
 "phone": {
 "en": "Mom has a red phone.",
@@ -886,16 +886,16 @@
 "ko": "내 가방은 보라색이야."
 },
 "queen": {
-"en": "The queen has a crown.",
-"ko": "여왕이 왕관을 쓰고 있어."
+"en": "The queen is kind.",
+"ko": "그 여왕은 친절해."
 },
 "quiz": {
 "en": "We do a fun quiz.",
 "ko": "우리는 재미있는 퀴즈를 해."
 },
 "race": {
-"en": "We win the running race.",
-"ko": "우리는 달리기 경주에서 이겨."
+"en": "We run a race.",
+"ko": "우리는 달리기 경주를 해."
 },
 "rain": {
 "en": "I like the soft rain.",
@@ -922,12 +922,12 @@
 "ko": "나는 오늘 자전거를 타."
 },
 "ring": {
-"en": "I hear the bell ring.",
-"ko": "나는 종소리를 들어."
+"en": "The bell will ring.",
+"ko": "종이 울릴 거야."
 },
 "rise": {
-"en": "The bright sun will rise.",
-"ko": "밝은 태양이 떠오를 거야."
+"en": "The sun will rise.",
+"ko": "해가 떠오를 거야."
 },
 "river": {
 "en": "The river is very long.",
@@ -938,8 +938,8 @@
 "ko": "우리는 긴 밧줄을 당겨."
 },
 "rose": {
-"en": "I smell a pink rose.",
-"ko": "나는 분홍색 장미꽃 향기를 맡아."
+"en": "I like the red rose.",
+"ko": "나는 빨간 장미가 좋아."
 },
 "round": {
 "en": "The ball is round.",
@@ -966,12 +966,12 @@
 "ko": "여기에 자리를 잡고 앉아."
 },
 "seed": {
-"en": "I plant a tiny seed.",
-"ko": "나는 작은 씨앗을 심어."
+"en": "I plant a seed.",
+"ko": "나는 씨앗을 심어."
 },
 "sharp": {
-"en": "This yellow pencil is sharp.",
-"ko": "이 노란 연필은 날카로워."
+"en": "The stick is sharp.",
+"ko": "막대기 끝이 뾰족해."
 },
 "she": {
 "en": "She likes sweet apples.",
@@ -986,20 +986,20 @@
 "ko": "부드러운 양이 풀을 먹어."
 },
 "shine": {
-"en": "Stars shine in the sky.",
-"ko": "별들이 하늘에서 반짝여."
+"en": "The sun can shine.",
+"ko": "해가 빛날 수 있어."
 },
 "ship": {
-"en": "A big ship is sailing.",
-"ko": "커다란 배가 항해하고 있어."
+"en": "I see a big ship.",
+"ko": "나는 큰 배를 봐."
 },
 "shirt": {
-"en": "He wears a white shirt.",
-"ko": "그는 하얀색 셔츠를 입어."
+"en": "I have a white shirt.",
+"ko": "나는 하얀 셔츠가 있어."
 },
 "short": {
-"en": "My pencil is short.",
-"ko": "내 연필은 짧아."
+"en": "My dog has short legs.",
+"ko": "내 개는 다리가 짧아."
 },
 "shout": {
 "en": "Do not shout in class.",
@@ -1030,8 +1030,8 @@
 "ko": "이 모자는 내 크기야."
 },
 "skirt": {
-"en": "She wears a pink skirt.",
-"ko": "그녀는 분홍색 치마를 입어."
+"en": "She has a pink skirt.",
+"ko": "그녀는 분홍색 치마가 있어."
 },
 "sleep": {
 "en": "Cats sleep all day.",
@@ -1042,8 +1042,8 @@
 "ko": "우리 고양이는 아주 날씬해."
 },
 "slow": {
-"en": "The turtle is slow.",
-"ko": "거북이는 느려."
+"en": "The cow is slow.",
+"ko": "소는 느려."
 },
 "smart": {
 "en": "My friend is very smart.",
@@ -1058,16 +1058,16 @@
 "ko": "하얀 눈이 빠르게 내려."
 },
 "sound": {
-"en": "I hear a nice sound.",
-"ko": "나는 좋은 소리를 들어."
+"en": "I like this sound.",
+"ko": "나는 이 소리가 좋아."
 },
 "space": {
-"en": "My room has a lot of space.",
-"ko": "내 방은 공간이 넓어."
+"en": "My room has space.",
+"ko": "내 방에는 공간이 있어."
 },
 "speak": {
-"en": "I can speak English.",
-"ko": "나는 영어로 말할 수 있어."
+"en": "I speak to my friend.",
+"ko": "나는 친구에게 말해."
 },
 "spend": {
 "en": "I spend time with dad.",
@@ -1078,16 +1078,16 @@
 "ko": "나는 숟가락을 사용해."
 },
 "sport": {
-"en": "Soccer is my favorite sport.",
-"ko": "축구는 내가 제일 좋아하는 스포츠야."
+"en": "I like this sport.",
+"ko": "나는 이 스포츠가 좋아."
 },
 "spot": {
 "en": "The cat has a spot.",
 "ko": "그 고양이는 얼룩이 있어."
 },
 "stand": {
-"en": "Stand up and jump high.",
-"ko": "일어서서 높이 뛰어봐."
+"en": "Please stand up.",
+"ko": "일어서 줘."
 },
 "start": {
 "en": "Let us start the game.",
@@ -1126,8 +1126,8 @@
 "ko": "나는 책이 열 권 있어."
 },
 "test": {
-"en": "We have an easy test.",
-"ko": "우리는 쉬운 테스트가 있어."
+"en": "We have a test today.",
+"ko": "우리는 오늘 시험이 있어."
 },
 "that": {
 "en": "That is a big dog.",
@@ -1154,12 +1154,12 @@
 "ko": "고양이 한 마리가 있어."
 },
 "these": {
-"en": "These are my pencils.",
-"ko": "이것들은 나의 연필들이야."
+"en": "These are my books.",
+"ko": "이것들은 내 책이야."
 },
 "they": {
-"en": "They play soccer well.",
-"ko": "그들은 축구를 잘해."
+"en": "They play ball.",
+"ko": "그들은 공놀이를 해."
 },
 "they are": {
 "en": "They are happy dogs.",
@@ -1178,8 +1178,8 @@
 "ko": "나는 3학년이야."
 },
 "this": {
-"en": "This is my favorite toy.",
-"ko": "이것은 내가 가장 좋아하는 장난감이야."
+"en": "This is my toy.",
+"ko": "이것은 내 장난감이야."
 },
 "those": {
 "en": "Look at those cute cats.",
@@ -1190,8 +1190,8 @@
 "ko": "놀 시간이야."
 },
 "tooth": {
-"en": "My tooth is wiggling now.",
-"ko": "내 치아가 지금 흔들려."
+"en": "I have a new tooth.",
+"ko": "나는 새 이가 났어."
 },
 "top": {
 "en": "The cat is on top.",
@@ -1206,8 +1206,8 @@
 "ko": "파란 기차가 빨리 가."
 },
 "trash": {
-"en": "Put trash in the bin.",
-"ko": "쓰레기를 통에 넣어."
+"en": "Put the trash in the box.",
+"ko": "쓰레기를 상자에 넣어."
 },
 "treasure": {
 "en": "This book is my treasure.",
@@ -1218,56 +1218,56 @@
 "ko": "이것은 파란색 통이야."
 },
 "ugly": {
-"en": "This bug looks a bit ugly.",
-"ko": "이 벌레는 조금 못생겨 보여."
+"en": "The old box is ugly.",
+"ko": "낡은 상자가 보기 흉해."
 },
 "under": {
 "en": "The cat is under the bed.",
 "ko": "고양이가 침대 아래에 있어."
 },
 "up": {
-"en": "Look up at the sky.",
-"ko": "하늘 위를 올려다봐."
+"en": "Look up.",
+"ko": "위를 봐."
 },
 "use": {
-"en": "I use a pink pencil.",
-"ko": "나는 분홍색 연필을 사용해."
+"en": "I use my hands.",
+"ko": "나는 손을 써."
 },
 "vase": {
 "en": "The blue vase is pretty.",
 "ko": "파란색 꽃병이 예뻐."
 },
 "vest": {
-"en": "I wear a warm vest.",
-"ko": "나는 따뜻한 조끼를 입어."
+"en": "I have a warm vest.",
+"ko": "나는 따뜻한 조끼가 있어."
 },
 "vine": {
 "en": "Green vine grows up fast.",
 "ko": "초록색 덩굴이 빨리 자라."
 },
 "visit": {
-"en": "I visit grandma today.",
-"ko": "나는 오늘 할머니를 방문해."
+"en": "I visit my friend.",
+"ko": "나는 친구 집에 놀러 가."
 },
 "wait": {
 "en": "I wait for my mom.",
 "ko": "나는 우리 엄마를 기다려."
 },
 "want": {
-"en": "I want a puppy.",
-"ko": "나는 강아지를 원해."
+"en": "I want a dog.",
+"ko": "나는 개를 갖고 싶어."
 },
 "we": {
-"en": "We are happy kids.",
-"ko": "우리는 행복한 아이들이야."
+"en": "We are happy.",
+"ko": "우리는 행복해."
 },
 "we are": {
 "en": "We are good friends.",
 "ko": "우리는 좋은 친구야."
 },
 "weak": {
-"en": "The baby bird is still weak.",
-"ko": "아기 새는 아직 약해."
+"en": "The baby bird is weak.",
+"ko": "아기 새는 약해."
 },
 "week": {
 "en": "There are seven days in a week.",
@@ -1310,8 +1310,8 @@
 "ko": "저 소년은 누구니?"
 },
 "wig": {
-"en": "The clown wears a wig.",
-"ko": "광대가 가발을 써."
+"en": "The man has a wig.",
+"ko": "그 남자는 가발이 있어."
 },
 "will": {
 "en": "I will go home.",
@@ -1334,8 +1334,8 @@
 "ko": "그 새는 파란 날개가 있어."
 },
 "wise": {
-"en": "The old owl is wise.",
-"ko": "저 나이 든 부엉이는 현명해."
+"en": "The old man is wise.",
+"ko": "그 할아버지는 지혜로워."
 },
 "wood": {
 "en": "The box is made of wood.",
@@ -1346,12 +1346,12 @@
 "ko": "나는 노란 태양이 좋아."
 },
 "yoke": {
-"en": "The ox wears a yoke.",
+"en": "The ox has a yoke.",
 "ko": "황소가 멍에를 메고 있어."
 },
 "you": {
-"en": "You can jump high.",
-"ko": "너는 높이 뛸 수 있어."
+"en": "You can jump.",
+"ko": "너는 뛸 수 있어."
 },
 "you are": {
 "en": "You are my friend.",
@@ -1366,8 +1366,8 @@
 "ko": "얼룩말이 초록색 풀을 먹어."
 },
 "zee": {
-"en": "Zee is the last letter.",
-"ko": "제트(Z)는 알파벳의 마지막 글자야."
+"en": "Zee is a letter.",
+"ko": "제트(Z)는 알파벳 글자야."
 },
 "zone": {
 "en": "This is a play zone.",

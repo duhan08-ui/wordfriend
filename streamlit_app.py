@@ -7,6 +7,7 @@ import asyncio
 import base64
 import csv
 import hashlib
+import html
 import hmac
 import io
 import os
@@ -88,6 +89,32 @@ def big_card(word):
     )
 
 
+def _just_done(key: str, sec: float = 2.0) -> bool:
+    """제미나이로 만드는 단추를 연달아 누르면 앞 작업이 끝나자마자 두 번째가 또 돈다 (스트림릿은 누름을 쌓아 둠).
+    끝난 지 sec 초 안에 들어온 같은 단추 누름은 무시한다."""
+    import time as _t
+    return _t.time() - st.session_state.get(f"_done_{key}", 0) < sec
+
+
+def _mark_done(key: str):
+    import time as _t
+    st.session_state[f"_done_{key}"] = _t.time()
+
+
+def _quiz_cheer(score: int, total: int) -> str:
+    """점수에 맞는 결과 문구 (0점에도 '참 잘했어요'가 나오던 것 고침)"""
+    if total and score == total:
+        return "완벽해요! 🏆"
+    r = score / total if total else 0
+    if r >= 0.8:
+        return "거의 다 맞았어요! 🌟"
+    if r >= 0.5:
+        return "잘했어요! 조금만 더 해 봐요 💪"
+    if score > 0:
+        return "괜찮아요, 틀린 단어를 한 번 더 보고 다시 해 봐요 🙂"
+    return "처음엔 어려울 수 있어요. 틀린 단어를 보고 다시 도전! 🙂"
+
+
 # ---------- 학습 ----------
 
 def page_learn(words):
@@ -110,6 +137,16 @@ def page_learn(words):
     st.caption(f"{idx + 1} / {len(cur)}")
     big_card(w)
     play(w["en"], autoplay=True)
+    _ex = _load_examples().get(w["en"].lower())
+    if _ex:   # 앱 배우기 카드와 같은 예문 (관리 웹에서 제미나이로 만든 것)
+        st.markdown(
+            f"<div style='background:#EAF7FD;border:2px solid #4FC3F7;border-radius:18px;padding:10px 14px;margin:4px 0 6px;'>"
+            f"<div style='font-size:19px;font-weight:700;color:#3E3A39'>{html.escape(_ex['en'])}</div>"
+            f"<div style='font-size:15px;color:#8A8580'>{html.escape(_ex['ko'])}</div></div>",
+            unsafe_allow_html=True)
+        if audio_path(_ex["en"]):
+            st.caption("🔊 예문 듣기")
+            play(_ex["en"])
 
     c1, c2 = st.columns(2)
     if c1.button("◀ 이전", use_container_width=True):
@@ -163,10 +200,18 @@ def page_quiz(words):
     q = ss.quiz
     if q["i"] >= len(q["qs"]):
         st.markdown(f"## {q['score']} / {len(q['qs'])}")
-        st.markdown("완벽해요! 🏆" if q["score"] == len(q["qs"]) else "참 잘했어요! 🌟")
-        for w in {x["en"]: x for x in q["wrong"]}.values():
+        st.markdown(_quiz_cheer(q["score"], len(q["qs"])))
+        _wrong = list({x["en"]: x for x in q["wrong"]}.values())
+        _tips = _load_tips() if _wrong else {}
+        for w in _wrong:
             st.write(f"🔍 **{w['en']}** — {w['ko']}")
-            play(w["en"])
+            if _tips.get(w["en"].lower()):
+                st.caption("💡 " + _tips[w["en"].lower()])
+        if _wrong:   # 소리 막대가 단어마다 붙어 휴대폰에서 화면이 길어지던 것 → 한 칸에 접어 둠
+            with st.expander(f"🔊 틀린 단어 {len(_wrong)}개 소리 다시 듣기"):
+                for w in _wrong:
+                    st.caption(w["en"])
+                    play(w["en"])
         if st.button("한 번 더! 🔁", type="primary", use_container_width=True):
             del ss.quiz
             st.rerun()
@@ -203,6 +248,9 @@ def page_quiz(words):
                 st.audio(p, autoplay=True)
         else:
             st.error(f"❌ 정답: **{item['answer']}**")
+            _tip = _load_tips().get(w["en"].lower())
+            if _tip:
+                st.info("💡 " + _tip)
         if not ok:
             play(w["en"], autoplay=True)
         if st.button("다음 문제 ▶", type="primary", use_container_width=True):
@@ -770,7 +818,8 @@ def _make_examples(words_list, ex: dict, files: dict, audio: bool = True) -> int
     if ask:
         try:
             with st.spinner(f"📝 제미나이가 예문 {len(ask)}개를 만드는 중…"):
-                more, model = gemini_helper.examples(ask, key, st.session_state.get("gemini_model"))
+                more, model = gemini_helper.examples(ask, key, st.session_state.get("gemini_model"),
+                                                     vocab=[w["en"] for w in load_words()] + [w for w, _ in need])
             st.session_state["gemini_model"] = model
             kept.update(more)
             got.update(more)
@@ -827,7 +876,8 @@ def page_admin(words):
         _tips_now = _load_tips()
         _no_tip = [w for w in words if w["en"].lower() not in _tips_now]
         st.caption(f"💡 기억 요령(틀린 단어 아래에 보이는 한 줄): {len(words) - len(_no_tip)}/{len(words)}개 준비됨")
-        if _no_tip and st.button(f"💡 기억 요령 채우기 (없는 {len(_no_tip)}개만)", key="tips_fill"):
+        if _no_tip and st.button(f"💡 기억 요령 채우기 (없는 {len(_no_tip)}개만)", key="tips_fill") \
+                and not _just_done("tips_fill"):
             _n = _make_tips(_no_tip, _tips_now)
             if _n:
                 try:
@@ -840,10 +890,12 @@ def page_admin(words):
                     st.error(f"GitHub 저장 실패: {e}")
             else:
                 st.warning("만든 기억 요령이 없어요")
+            _mark_done("tips_fill")
         _ex_now = _load_examples()
         _no_ex = [w for w in words if w["en"].lower() not in _ex_now]
         st.caption(f"📝 예문(배우기 카드 아래 쉬운 문장): {len(words) - len(_no_ex)}/{len(words)}개 준비됨")
-        if _no_ex and st.button(f"📝 예문 채우기 (없는 {len(_no_ex)}개만)", key="ex_fill"):
+        if _no_ex and st.button(f"📝 예문 채우기 (없는 {len(_no_ex)}개만)", key="ex_fill") \
+                and not _just_done("ex_fill"):
             # 글만 먼저 저장 (발음은 아래에서 조금씩 나눠 저장 — 한 번에 하면 오래 걸려 중간에 끊길 수 있음)
             _n = _make_examples(_no_ex, _ex_now, {}, audio=False)
             if _n:
@@ -859,6 +911,7 @@ def page_admin(words):
                     st.error(f"GitHub 저장 실패: {e}")
             else:
                 st.warning("만든 예문이 없어요")
+            _mark_done("ex_fill")
         # 예문 발음: 40개씩 만들고 그때마다 저장 → 끊겨도 만든 만큼은 남고, 다시 누르면 남은 것만
         _ex_all = {**st.session_state.get("_ex_saved", {}), **_ex_now}   # 서버 파일(고친 것)이 우선
         _sent = st.session_state.setdefault("_ex_audio_done", set())
@@ -900,6 +953,22 @@ def page_admin(words):
         _detail = " · ".join(f"{k} {v}" for k, v in _g.items())
         st.caption(f"📚 지금 목록: **{len(parsed)}개** — {_detail}")
         _nofill = [p[0] for p in parsed if not p[1]]
+        # 그룹을 비운 새 단어가 저장 때 들어갈 그룹 (저장 규칙과 같은 계산: 바로 위 단어의 그룹)
+        _old = {w["en"].lower() for w in words}
+        _lg, _auto = "", []
+        for _p in parsed:
+            _grp = _p[3]
+            if not _grp and _p[0].lower() not in _old:
+                _grp = _lg
+                _auto.append((_p[0], _grp))
+            if _grp:
+                _lg = _grp
+        if _auto:
+            from itertools import groupby
+            _txt = " · ".join(f"**{g or '그룹없음'}** ← " + ", ".join(e for e, _ in grp)
+                              for g, grp in groupby(_auto, key=lambda x: x[1]))
+            st.info(f"📁 그룹을 비운 새 단어 {len(_auto)}개는 바로 위 단어의 그룹으로 들어가요: {_txt}  \n"
+                    "다른 그룹에 넣으려면 `영어,,,그룹이름` 처럼 그룹을 적어 주세요.")
         if _nofill:
             if _gemini_key():
                 st.info(f"✨ 뜻이 비어 있는 단어 {len(_nofill)}개 — 저장하면 제미나이가 뜻·이모지를 채워서 바로 저장해요: "
@@ -1067,48 +1136,51 @@ def page_admin(words):
 
     st.divider()
     st.markdown("#### 📲 앱 업데이트 배포")
-    cur_v, cur_code = "없음", 0
-    if os.path.exists("app/version.json"):
-        try:
+    st.caption("앱은 소스를 올리면 GitHub 가 자동으로 만들어 배포해요 (초등·중등·관리자 3개). "
+               "아래는 자동 배포가 고장 났을 때만 쓰는 비상용이에요.")
+    with st.expander("📦 APK 직접 올리기 (비상용)", expanded=False):
+        cur_v, cur_code = "없음", 0
+        if os.path.exists("app/version.json"):
+            try:
+                import json as _json
+                v = _json.load(open("app/version.json", encoding="utf-8"))
+                cur_code = int(v.get("versionCode") or 0)
+                cur_v = f"v{v.get('versionName')} (code {cur_code})"
+            except Exception:
+                pass
+        st.caption(f"서버에 올라온 버전: {cur_v} · 버전 번호는 APK 안에서 자동으로 읽어요")
+
+        apk = st.file_uploader("서명된 APK 파일", type=["apk"])
+        info = None
+        if apk:
+            info = apk_info(apk.getvalue())
+            if not info:
+                st.error("APK 파일을 읽지 못했어요. 빌드된 .apk 파일이 맞는지 확인해 주세요.")
+            else:
+                st.info(f"📦 APK 안 정보: {info['package']} · v{info['versionName']} (code {info['versionCode']})")
+        problem = None
+        if info:
+            if info["package"] != "com.wordfriend.app":
+                problem = f"이 웹은 초등 앱(com.wordfriend.app) 전용이에요. 올린 APK: {info['package']}"
+            elif not info["versionCode"] or info["versionCode"] <= cur_code:
+                problem = (f"APK 버전 코드({info['versionCode']})가 서버({cur_code})보다 커야 폰에서 업데이트가 떠요. "
+                           "build.gradle의 versionCode를 올려서 다시 빌드해 주세요.")
+            if problem:
+                st.error(problem)
+
+        if st.button("📲 APK 업로드", use_container_width=True, disabled=not info or bool(problem)):
             import json as _json
-            v = _json.load(open("app/version.json", encoding="utf-8"))
-            cur_code = int(v.get("versionCode") or 0)
-            cur_v = f"v{v.get('versionName')} (code {cur_code})"
-        except Exception:
-            pass
-    st.caption(f"서버에 올라온 버전: {cur_v} · 버전 번호는 APK 안에서 자동으로 읽어요")
-
-    apk = st.file_uploader("서명된 APK 파일", type=["apk"])
-    info = None
-    if apk:
-        info = apk_info(apk.getvalue())
-        if not info:
-            st.error("APK 파일을 읽지 못했어요. 빌드된 .apk 파일이 맞는지 확인해 주세요.")
-        else:
-            st.info(f"📦 APK 안 정보: {info['package']} · v{info['versionName']} (code {info['versionCode']})")
-    problem = None
-    if info:
-        if info["package"] != "com.wordfriend.app":
-            problem = f"이 웹은 초등 앱(com.wordfriend.app) 전용이에요. 올린 APK: {info['package']}"
-        elif not info["versionCode"] or info["versionCode"] <= cur_code:
-            problem = (f"APK 버전 코드({info['versionCode']})가 서버({cur_code})보다 커야 폰에서 업데이트가 떠요. "
-                       "build.gradle의 versionCode를 올려서 다시 빌드해 주세요.")
-        if problem:
-            st.error(problem)
-
-    if st.button("📲 APK 업로드", use_container_width=True, disabled=not info or bool(problem)):
-        import json as _json
-        data = apk.getvalue()
-        vname, vcode = info["versionName"], int(info["versionCode"])
-        meta = _json.dumps({"versionCode": vcode, "versionName": vname,
-                            "size": len(data)}).encode("utf-8")
-        try:
-            with st.spinner(f"업로드 중… ({len(data)//1024} KB)"):
-                commit_files({"app/wordfriend.apk": data, "app/version.json": meta},
-                             f"app: v{vname} (code {vcode})")
-            st.success(f"업로드 완료! v{vname} (code {vcode}) — 앱에서 [관리자 → 🔄 앱 업데이트] 로 설치할 수 있어요")
-        except Exception as e:
-            st.error(f"GitHub 저장 실패: {e}")
+            data = apk.getvalue()
+            vname, vcode = info["versionName"], int(info["versionCode"])
+            meta = _json.dumps({"versionCode": vcode, "versionName": vname,
+                                "size": len(data)}).encode("utf-8")
+            try:
+                with st.spinner(f"업로드 중… ({len(data)//1024} KB)"):
+                    commit_files({"app/wordfriend.apk": data, "app/version.json": meta},
+                                 f"app: v{vname} (code {vcode})")
+                st.success(f"업로드 완료! v{vname} (code {vcode}) — 앱에서 [관리자 → 🔄 앱 업데이트] 로 설치할 수 있어요")
+            except Exception as e:
+                st.error(f"GitHub 저장 실패: {e}")
 
 
 # ---------- 메인 ----------
