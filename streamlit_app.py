@@ -695,6 +695,56 @@ def _make_tips(words_list, tips: dict) -> int:
     return len(got)
 
 
+def _load_examples() -> dict:
+    """예문 examples.json → {영어(소문자): {"en": 예문, "ko": 해석}}"""
+    import json as _tj
+    try:
+        return dict(_tj.load(open("examples.json", encoding="utf-8")).get("examples", {}))
+    except Exception:
+        return {}
+
+
+def _examples_bytes(ex: dict, words_now) -> bytes:
+    import json as _tj
+    keep = {w["en"].lower() for w in words_now}
+    body = {"version": 1, "examples": {k: v for k, v in sorted(ex.items()) if k in keep}}
+    return _tj.dumps(body, ensure_ascii=False, indent=0).encode("utf-8")
+
+
+def _make_examples(words_list, ex: dict, files: dict) -> int:
+    """예문이 없는 단어만 제미나이로 만들고, 예문 발음 MP3 도 files 에 넣는다. 만든 개수 반환"""
+    key = _gemini_key()
+    need = [(w["en"], w["ko"]) for w in words_list if w["en"].lower() not in ex and w["ko"]]
+    if not key or not need:
+        return 0
+    try:
+        with st.spinner(f"📝 제미나이가 예문 {len(need)}개를 만드는 중…"):
+            got, model = gemini_helper.examples(need, key, st.session_state.get("gemini_model"))
+        st.session_state["gemini_model"] = model
+    except Exception as e:
+        st.warning(f"예문 만들기 실패 (단어 저장에는 영향 없음): {e}")
+        return 0
+    from concurrent.futures import ThreadPoolExecutor
+    todo = [v["en"] for v in got.values() if not audio_path(v["en"])]
+    prog = st.progress(0.0, text="예문 발음 만드는 중…")
+    done = [0]
+
+    def one(t):
+        try:
+            return t, gen_mp3(t, VOICES[0])
+        except Exception:
+            return t, None
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for t, data in pool.map(one, todo):
+            if data:
+                files[f"audio/{slug(t)}.mp3"] = data
+            done[0] += 1
+            prog.progress(done[0] / max(len(todo), 1), text=f"예문 발음: {done[0]}/{len(todo)}")
+    prog.empty()
+    ex.update(got)
+    return len(got)
+
+
 def page_admin(words):
     st.subheader("⚙️ 단어 관리 (보호자)")
 
@@ -727,6 +777,24 @@ def page_admin(words):
                     st.error(f"GitHub 저장 실패: {e}")
             else:
                 st.warning("만든 기억 요령이 없어요")
+        _ex_now = _load_examples()
+        _no_ex = [w for w in words if w["en"].lower() not in _ex_now]
+        st.caption(f"📝 예문(배우기 카드 아래 쉬운 문장): {len(words) - len(_no_ex)}/{len(words)}개 준비됨")
+        if _no_ex and st.button(f"📝 예문 채우기 (없는 {len(_no_ex)}개만)", key="ex_fill"):
+            _files = {}
+            _n = _make_examples(_no_ex, _ex_now, _files)
+            if _n:
+                _files["examples.json"] = _examples_bytes(_ex_now, words)
+                try:
+                    commit_files(_files, f"examples: 예문 {_n}개 추가")
+                    st.success(f"예문 {_n}개를 만들어 저장했어요. 앱(6.7 이상)은 다음에 열 때 받아 가요.")
+                    if _n < len(_no_ex):
+                        st.info(f"나머지 {len(_no_ex) - _n}개는 이번에 못 만들었어요 (제미나이가 바쁘거나 형식이 안 맞음). "
+                                "단추를 다시 누르면 없는 것만 다시 만들어요.")
+                except Exception as e:
+                    st.error(f"GitHub 저장 실패: {e}")
+            else:
+                st.warning("만든 예문이 없어요")
     st.markdown("✨ **영어 단어만 적어도 돼요** — 뜻·이모지가 비어 있으면 저장할 때 제미나이가 채워서 바로 저장해요 (그룹을 비우면 바로 위 단어와 같은 그룹).")
     st.markdown("한 줄에 한 단어씩 · 형식: `영어,뜻,이모지,그룹` — 그룹은 아이 화면에 그대로 보이니 읽기 쉬운 이름으로 (예: 파닉스 1단계, 동물 단어)")
     cur_text = "\n".join(
@@ -810,6 +878,11 @@ def page_admin(words):
         files = {"words.csv": buf.getvalue().encode("utf-8")}
         if _made_tips or os.path.exists("tips.json"):
             files["tips.json"] = _tips_bytes(_tips, new_words)   # 지운 단어의 요령도 같이 정리
+        _ex = _load_examples()
+        if _gemini_key():
+            _make_examples([w for w in new_words if w["en"].lower() not in _old_en], _ex, files)   # 새 단어만
+        if _ex or os.path.exists("examples.json"):
+            files["examples.json"] = _examples_bytes(_ex, new_words)
 
         texts = [w["en"] for w in new_words] + PRAISES
         todo = [t for t in texts if regen or not audio_path(t)]
