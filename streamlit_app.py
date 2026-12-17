@@ -757,8 +757,8 @@ def _examples_bytes(ex: dict, words_now) -> bytes:
     return _tj.dumps(body, ensure_ascii=False, indent=0).encode("utf-8")
 
 
-def _make_examples(words_list, ex: dict, files: dict) -> int:
-    """예문이 없는 단어만 제미나이로 만들고, 예문 발음 MP3 도 files 에 넣는다. 만든 개수 반환"""
+def _make_examples(words_list, ex: dict, files: dict, audio: bool = True) -> int:
+    """예문이 없는 단어만 제미나이로 만들고, audio 면 예문 발음 MP3 도 files 에 넣는다. 만든 개수 반환"""
     key = _gemini_key()
     need = [(w["en"], w["ko"]) for w in words_list if w["en"].lower() not in ex and w["ko"]]
     if not key or not need:
@@ -779,8 +779,18 @@ def _make_examples(words_list, ex: dict, files: dict) -> int:
                 st.warning(f"예문 만들기 실패 (단어 저장에는 영향 없음): {e}")
                 return 0
             st.warning(f"일부 예문 만들기 실패: {e}")
+    if audio:
+        _example_audio([v["en"] for v in got.values()], files)
+    ex.update(got)
+    return len(got)
+
+
+def _example_audio(texts, files: dict):
+    """예문 발음 MP3 를 만들어 files 에 넣는다 (이미 있는 건 건너뜀)"""
     from concurrent.futures import ThreadPoolExecutor
-    todo = [v["en"] for v in got.values() if not audio_path(v["en"])]
+    todo = [t for t in texts if not audio_path(t)]
+    if not todo:
+        return
     prog = st.progress(0.0, text="예문 발음 만드는 중…")
     done = [0]
 
@@ -794,10 +804,8 @@ def _make_examples(words_list, ex: dict, files: dict) -> int:
             if data:
                 files[f"audio/{slug(t)}.mp3"] = data
             done[0] += 1
-            prog.progress(done[0] / max(len(todo), 1), text=f"예문 발음: {done[0]}/{len(todo)}")
+            prog.progress(done[0] / len(todo), text=f"예문 발음: {done[0]}/{len(todo)}")
     prog.empty()
-    ex.update(got)
-    return len(got)
 
 
 def page_admin(words):
@@ -836,13 +844,14 @@ def page_admin(words):
         _no_ex = [w for w in words if w["en"].lower() not in _ex_now]
         st.caption(f"📝 예문(배우기 카드 아래 쉬운 문장): {len(words) - len(_no_ex)}/{len(words)}개 준비됨")
         if _no_ex and st.button(f"📝 예문 채우기 (없는 {len(_no_ex)}개만)", key="ex_fill"):
-            _files = {}
-            _n = _make_examples(_no_ex, _ex_now, _files)
+            # 글만 먼저 저장 (발음은 아래에서 조금씩 나눠 저장 — 한 번에 하면 오래 걸려 중간에 끊길 수 있음)
+            _n = _make_examples(_no_ex, _ex_now, {}, audio=False)
             if _n:
-                _files["examples.json"] = _examples_bytes(_ex_now, words)
                 try:
-                    commit_files(_files, f"examples: 예문 {_n}개 추가")
-                    st.success(f"예문 {_n}개를 만들어 저장했어요. 앱(6.7 이상)은 다음에 열 때 받아 가요.")
+                    commit_files({"examples.json": _examples_bytes(_ex_now, words)}, f"examples: 예문 {_n}개 추가")
+                    st.session_state["_ex_saved"] = dict(_ex_now)   # 서버 파일이 새로 받아지기 전에도 발음 단계가 쓰게
+                    st.session_state["_ex_audio_run"] = True
+                    st.success(f"예문 {_n}개를 저장했어요. 이어서 예문 발음을 나눠서 만들어요.")
                     if _n < len(_no_ex):
                         st.info(f"나머지 {len(_no_ex) - _n}개는 이번에 못 만들었어요 (제미나이가 바쁘거나 형식이 안 맞음). "
                                 "단추를 다시 누르면 없는 것만 다시 만들어요.")
@@ -850,6 +859,29 @@ def page_admin(words):
                     st.error(f"GitHub 저장 실패: {e}")
             else:
                 st.warning("만든 예문이 없어요")
+        # 예문 발음: 40개씩 만들고 그때마다 저장 → 끊겨도 만든 만큼은 남고, 다시 누르면 남은 것만
+        _ex_all = {**_ex_now, **st.session_state.get("_ex_saved", {})}
+        _sent = st.session_state.setdefault("_ex_audio_done", set())
+        _need = sorted({v["en"] for v in _ex_all.values()
+                        if v["en"] not in _sent and not audio_path(v["en"])})
+        if _ex_all:
+            st.caption(f"🔈 예문 발음: {len(_ex_all) - len(_need)}/{len(_ex_all)}개 준비됨")
+        if _need and (st.session_state.get("_ex_audio_run")
+                      or st.button(f"🔈 예문 발음 만들기 (남은 {len(_need)}개)", key="ex_audio")):
+            st.session_state["_ex_audio_run"] = True
+            _part = _need[:40]
+            _files = {}
+            _example_audio(_part, _files)
+            try:
+                if _files:
+                    commit_files(_files, f"audio: 예문 발음 {len(_files)}개 ({len(_ex_all) - len(_need) + len(_files)}/{len(_ex_all)})")
+                _sent.update(_part)
+                st.rerun()
+            except Exception as e:
+                st.session_state["_ex_audio_run"] = False
+                st.error(f"예문 발음 저장 실패: {e} — 단추를 다시 누르면 남은 것만 이어서 만들어요.")
+        elif not _need and st.session_state.pop("_ex_audio_run", False):
+            st.success("예문 발음까지 모두 저장했어요 ✅")
     st.markdown("✨ **영어 단어만 적어도 돼요** — 뜻·이모지가 비어 있으면 저장할 때 제미나이가 채워서 바로 저장해요 (그룹을 비우면 바로 위 단어와 같은 그룹).")
     st.markdown("한 줄에 한 단어씩 · 형식: `영어,뜻,이모지,그룹` — 그룹은 아이 화면에 그대로 보이니 읽기 쉬운 이름으로 (예: 파닉스 1단계, 동물 단어)")
     cur_text = "\n".join(
