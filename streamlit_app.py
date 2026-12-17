@@ -860,7 +860,7 @@ def page_admin(words):
             else:
                 st.warning("만든 예문이 없어요")
         # 예문 발음: 40개씩 만들고 그때마다 저장 → 끊겨도 만든 만큼은 남고, 다시 누르면 남은 것만
-        _ex_all = {**_ex_now, **st.session_state.get("_ex_saved", {})}
+        _ex_all = {**st.session_state.get("_ex_saved", {}), **_ex_now}   # 서버 파일(고친 것)이 우선
         _sent = st.session_state.setdefault("_ex_audio_done", set())
         _need = sorted({v["en"] for v in _ex_all.values()
                         if v["en"] not in _sent and not audio_path(v["en"])})
